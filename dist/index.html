@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beast Shape Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #141c11;
+    --surface:   #1e2b1a;
+    --card:      #253020;
+    --border:    #3a5235;
+    --accent:    #7ab84e;
+    --amber:     #c8a96e;
+    --text:      #ddd8c4;
+    --muted:     #7a8a72;
+    --tag-fly:   #5ab8c8;
+    --tag-swim:  #4a90c8;
+    --tag-nsrd:  #c87a3a;
+    --dim:       0.28;
+    --radius:    8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(180deg, #0d1409 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .header-title {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .header-title h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .header-title p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .level-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 12px;
+  }
+
+  .level-wrap label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .level-wrap select {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .level-wrap select option { background: var(--surface); color: var(--text); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    padding: 0 24px;
+    gap: 2px;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 10px 18px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab .tab-count {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-left: 6px;
+  }
+
+  /* ── SEARCH + COUNTER BAR ── */
+  .section-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-size: 0.85rem;
+    padding: 7px 12px 7px 32px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--muted); }
+
+  .search-wrap::before {
+    content: '🔍';
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    opacity: 0.5;
+  }
+
+  .counter {
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .counter span { color: var(--accent); font-weight: 700; }
+
+  /* ── GRID ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    padding: 16px 24px 32px;
+  }
+
+  /* ── BEAST CARD ── */
+  .beast-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s, opacity 0.2s;
+    cursor: pointer;
+  }
+
+  .beast-card:hover { border-color: var(--accent); }
+
+  .beast-card.dimmed {
+    opacity: var(--dim);
+  }
+
+  .beast-card.unlocked {
+    border-color: #7ab84e55;
+    background: #7ab84e0a;
+  }
+
+  .beast-card.expanded { cursor: default; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .unlock-check {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.2;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .tag-fly  { background: #5ab8c820; color: var(--tag-fly);  border: 1px solid #5ab8c840; }
+  .tag-swim { background: #4a90c820; color: var(--tag-swim); border: 1px solid #4a90c840; }
+  .tag-nsrd { background: #c87a3a20; color: var(--tag-nsrd); border: 1px solid #c87a3a40; }
+
+  .card-summary {
+    display: flex;
+    gap: 12px;
+    padding: 0 12px 10px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .card-summary span strong { color: var(--text); }
+
+  .expand-hint {
+    font-size: 0.65rem;
+    text-align: right;
+    padding: 0 12px 8px;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+
+  /* ── EXPANDED STAT BLOCK ── */
+  .stat-block {
+    display: none;
+    background: #1a2416;
+    border-top: 1px solid var(--border);
+    padding: 14px;
+  }
+
+  .beast-card.expanded .stat-block { display: block; }
+  .beast-card.expanded .expand-hint { display: none; }
+
+  .sb-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+
+  .sb-type {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+
+  .sb-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    flex-wrap: wrap;
+  }
+
+  .sb-row .lbl { color: var(--muted); }
+  .sb-row .val { color: var(--text); }
+
+  .sb-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 8px 0;
+  }
+
+  .ab-scores {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    text-align: center;
+    margin: 10px 0;
+  }
+
+  .ab-score-cell .ab-name {
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .ab-score-cell .ab-val {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .ab-score-cell .ab-mod {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .sb-section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 10px 0 5px;
+  }
+
+  .sb-trait {
+    font-size: 0.76rem;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .sb-trait strong { color: var(--amber); }
+
+  .nsrd-note {
+    font-size: 0.7rem;
+    color: var(--tag-nsrd);
+    font-style: italic;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #c87a3a30;
+  }
+
+  .close-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    padding: 5px;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .close-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .empty-state .icon { font-size: 2rem; margin-bottom: 8px; }
+
+  .toggle-all-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 0.72rem;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .toggle-all-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .toggle-all-btn.all-unlocked { color: var(--amber); border-color: var(--amber); }
+
+  /* ── RESET BUTTON ── */
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 0.72rem;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .reset-btn:hover { color: var(--text); border-color: #c87a3a; }
+
+  /* ── HELP & ABOUT PANELS ── */
+  .panel-container {
+    max-width: 760px;
+    margin: 24px auto;
+    padding: 0 20px 40px;
+  }
+
+  .panel-header {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 0.04em;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+  }
+
+  .panel-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 10px;
+  }
+
+  .panel-card p {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .panel-card p:last-child { margin-bottom: 0; }
+
+  .workflow-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .workflow-list strong {
+    color: var(--accent);
+  }
+
+  .notes-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .notes-list strong {
+    color: var(--accent);
+  }
+
+  /* About Panel Specific */
+  .about-hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 32px 24px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .about-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+  }
+
+  .about-app-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+
+  .about-version {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .about-desc {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 520px;
+    margin: 0 auto 20px;
+  }
+
+  .about-dev-badge {
+    display: inline-block;
+    background: #0d1409;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    color: var(--amber);
+    margin-bottom: 24px;
+  }
+
+  .about-dev-badge strong {
+    color: var(--text);
+  }
+
+  .donate-section {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+
+  .donate-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 480px;
+    margin: 0 auto 18px;
+  }
+
+  .donate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(180deg, #25381e 0%, #152410 100%);
+    border: 1px solid var(--amber);
+    border-radius: 6px;
+    padding: 10px 24px;
+    color: var(--amber);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    font-family: 'Lato', sans-serif;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .donate-btn:hover {
+    background: linear-gradient(180deg, #324c29 0%, #1c3017 100%);
+    border-color: #e0be7e;
+    color: #f0deba;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>Beast Shape Companion</h1>
+    <p>Standard Druid · Form Reference &amp; Unlock Tracker</p>
+    <p style="font-size:0.68rem;color:var(--muted);margin-top:3px;letter-spacing:0.03em;">Tick the boxes of creatures you've seen to unlock them — even if they're greyed out for now.</p>
+  </div>
+  <div class="controls">
+    <div class="level-wrap">
+      <label>Druid Level</label>
+      <select id="levelSelect">
+        <option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="5">5</option>
+        <option value="6">6</option><option value="7">7</option>
+        <option value="8" selected>8</option><option value="9">9</option>
+        <option value="10">10</option><option value="11">11</option>
+        <option value="12">12</option><option value="13">13</option>
+        <option value="14">14</option><option value="15">15</option>
+        <option value="16">16</option><option value="17">17</option>
+        <option value="18">18</option><option value="19">19</option>
+        <option value="20">20</option>
+      </select>
+    </div>
+    <button class="reset-btn" onclick="resetUnlocks()">Reset Unlocks</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabBar">
+  <div class="tab active" data-tab="cr18" onclick="switchTab('cr18')">CR 1/8 <span class="tab-count" id="count-cr18"></span></div>
+  <div class="tab" data-tab="cr14" onclick="switchTab('cr14')">CR 1/4 <span class="tab-count" id="count-cr14"></span></div>
+  <div class="tab" data-tab="cr12" onclick="switchTab('cr12')">CR 1/2 <span class="tab-count" id="count-cr12"></span></div>
+  <div class="tab" data-tab="cr1"  onclick="switchTab('cr1')">CR 1   <span class="tab-count" id="count-cr1"></span></div>
+  <div class="tab" data-tab="help" onclick="switchTab('help')">Help</div>
+  <div class="tab" data-tab="about" onclick="switchTab('about')">About / Donate</div>
+</div>
+
+<div id="contentArea"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// BEAST DATA
+// speeds: { walk, swim, fly, climb, burrow }
+// senses: string
+// skills: string
+// traits: [{name, text}]
+// actions: [{name, text}]
+// srd: true/false
+// ─────────────────────────────────────────────
+const BEASTS = [
+
+  // ══════════════ CR 1/8 ══════════════
+  {
+    id:"blood-hawk", name:"Blood Hawk", cr:"1/8", type:"Beast, Small",
+    ac:11, hp:"7 (2d6)", speed:{walk:10,fly:60},
+    str:6,dex:14,con:10,int:3,wis:14,cha:5,
+    skills:"Perception +4",
+    senses:"Passive Perception 14",
+    traits:[
+      {name:"Keen Sight", text:"The blood hawk has advantage on Wisdom (Perception) checks that rely on sight."},
+      {name:"Pack Tactics", text:"The blood hawk has advantage on an attack roll against a creature if at least one of the hawk's allies is within 5 ft. of the creature and the ally isn't incapacitated."}
+    ],
+    actions:[
+      {name:"Beak", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"cat", name:"Cat", cr:"1/8", type:"Beast, Tiny",
+    ac:12, hp:"2 (1d4)", speed:{walk:40,climb:30},
+    str:3,dex:15,con:10,int:3,wis:12,cha:7,
+    skills:"Perception +3, Stealth +4",
+    senses:"Darkvision 30 ft., Passive Perception 13",
+    traits:[
+      {name:"Keen Smell", text:"The cat has advantage on Wisdom (Perception) checks that rely on smell."}
+    ],
+    actions:[
+      {name:"Claws", text:"Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"crab", name:"Crab", cr:"1/8", type:"Beast, Tiny",
+    ac:11, hp:"2 (1d4)", speed:{walk:20,swim:20},
+    str:2,dex:11,con:10,int:1,wis:8,cha:2,
+    skills:"Stealth +2",
+    senses:"Blindsight 30 ft., Passive Perception 9",
+    traits:[
+      {name:"Amphibious", text:"The crab can breathe air and water."}
+    ],
+    actions:[
+      {name:"Claw", text:"Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 bludgeoning damage. The target is grappled (escape DC 8) if it is a Small or smaller creature."}
+    ],
+    srd:true
+  },
+  {
+    id:"eagle", name:"Eagle", cr:"1/8", type:"Beast, Small",
+    ac:11, hp:"4 (1d6+1)", speed:{walk:10,fly:60},
+    str:6,dex:15,con:8,int:2,wis:14,cha:7,
+    skills:"Perception +4",
+    senses:"Passive Perception 14",
+    traits:[
+      {name:"Keen Sight", text:"The eagle has advantage on Wisdom (Perception) checks that rely on sight."}
+    ],
+    actions:[
+      {name:"Talons", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"frog", name:"Frog", cr:"1/8", type:"Beast, Tiny",
+    ac:11, hp:"1 (1d4-1)", speed:{walk:20,swim:20},
+    str:1,dex:13,con:8,int:1,wis:8,cha:3,
+    skills:"Perception +0, Stealth +3",
+    senses:"Darkvision 30 ft., Passive Perception 10",
+    traits:[
+      {name:"Amphibious", text:"The frog can breathe air and water."},
+      {name:"Standing Leap", text:"The frog's long jump is up to 10 ft. and its high jump is up to 5 ft., with or without a running start."}
+    ],
+    actions:[],
+    srd:true
+  },
+  {
+    id:"giant-crab", name:"Giant Crab", cr:"1/8", type:"Beast, Medium",
+    ac:15, hp:"13 (3d8)", speed:{walk:30,swim:30},
+    str:13,dex:15,con:11,int:1,wis:9,cha:3,
+    skills:"Stealth +4",
+    senses:"Blindsight 30 ft., Passive Perception 9",
+    traits:[
+      {name:"Amphibious", text:"The crab can breathe air and water."}
+    ],
+    actions:[
+      {name:"Claw", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) bludgeoning damage. The target is grappled (escape DC 11) if it is a Medium or smaller creature. The crab has two claws, each of which can grapple only one target."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-rat", name:"Giant Rat", cr:"1/8", type:"Beast, Small",
+    ac:12, hp:"7 (2d6)", speed:{walk:30},
+    str:7,dex:15,con:11,int:2,wis:10,cha:4,
+    skills:"",
+    senses:"Darkvision 60 ft., Passive Perception 10",
+    traits:[
+      {name:"Keen Smell", text:"The rat has advantage on Wisdom (Perception) checks that rely on smell."},
+      {name:"Pack Tactics", text:"The rat has advantage on an attack roll against a creature if at least one of the rat's allies is within 5 ft. of the creature and the ally isn't incapacitated."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-weasel", name:"Giant Weasel", cr:"1/8", type:"Beast, Medium",
+    ac:13, hp:"9 (2d8)", speed:{walk:40},
+    str:11,dex:16,con:10,int:4,wis:12,cha:5,
+    skills:"Perception +3, Stealth +5",
+    senses:"Darkvision 60 ft., Passive Perception 13",
+    traits:[
+      {name:"Keen Hearing and Smell", text:"The weasel has advantage on Wisdom (Perception) checks that rely on hearing or smell."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d4+3) piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"hawk", name:"Hawk", cr:"1/8", type:"Beast, Tiny",
+    ac:13, hp:"1 (1d4-1)", speed:{walk:10,fly:60},
+    str:5,dex:16,con:8,int:2,wis:14,cha:6,
+    skills:"Perception +4",
+    senses:"Passive Perception 14",
+    traits:[
+      {name:"Keen Sight", text:"The hawk has advantage on Wisdom (Perception) checks that rely on sight."}
+    ],
+    actions:[
+      {name:"Talons", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1 slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"lizard", name:"Lizard", cr:"1/8", type:"Beast, Tiny",
+    ac:10, hp:"2 (1d4)", speed:{walk:20,climb:20},
+    str:2,dex:11,con:10,int:1,wis:8,cha:3,
+    skills:"",
+    senses:"Darkvision 30 ft., Passive Perception 9",
+    traits:[],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"mastiff", name:"Mastiff", cr:"1/8", type:"Beast, Medium",
+    ac:12, hp:"5 (1d8+1)", speed:{walk:40},
+    str:13,dex:14,con:12,int:3,wis:12,cha:7,
+    skills:"Perception +3",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Keen Hearing and Smell", text:"The mastiff has advantage on Wisdom (Perception) checks that rely on hearing or smell."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) piercing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone."}
+    ],
+    srd:true
+  },
+  {
+    id:"mule", name:"Mule", cr:"1/8", type:"Beast, Medium",
+    ac:10, hp:"11 (2d8+2)", speed:{walk:40},
+    str:14,dex:10,con:13,int:2,wis:10,cha:5,
+    skills:"",
+    senses:"Passive Perception 10",
+    traits:[
+      {name:"Beast of Burden", text:"The mule is considered to be a Large animal for the purpose of determining its carrying capacity."},
+      {name:"Sure-Footed", text:"The mule has advantage on Strength and Dexterity saving throws made against effects that would knock it prone."}
+    ],
+    actions:[
+      {name:"Hooves", text:"Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) bludgeoning damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"owl", name:"Owl", cr:"1/8", type:"Beast, Tiny",
+    ac:11, hp:"1 (1d4-1)", speed:{walk:5,fly:60},
+    str:3,dex:13,con:8,int:2,wis:12,cha:7,
+    skills:"Perception +3, Stealth +3",
+    senses:"Darkvision 120 ft., Passive Perception 13",
+    traits:[
+      {name:"Flyby", text:"The owl doesn't provoke opportunity attacks when it flies out of an enemy's reach."},
+      {name:"Keen Hearing and Sight", text:"The owl has advantage on Wisdom (Perception) checks that rely on hearing or sight."}
+    ],
+    actions:[
+      {name:"Talons", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 1 slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"poisonous-snake", name:"Poisonous Snake", cr:"1/8", type:"Beast, Tiny",
+    ac:13, hp:"2 (1d4)", speed:{walk:30,swim:30},
+    str:2,dex:16,con:11,int:1,wis:10,cha:3,
+    skills:"",
+    senses:"Blindsight 10 ft., Passive Perception 10",
+    traits:[],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1 piercing damage, and the target must make a DC 10 Constitution saving throw, taking 5 (2d4) poison damage on a failed save, or half as much on a successful one."}
+    ],
+    srd:true
+  },
+  {
+    id:"rat", name:"Rat", cr:"1/8", type:"Beast, Tiny",
+    ac:10, hp:"1 (1d4-1)", speed:{walk:20},
+    str:2,dex:11,con:9,int:2,wis:10,cha:4,
+    skills:"",
+    senses:"Darkvision 30 ft., Passive Perception 10",
+    traits:[
+      {name:"Keen Smell", text:"The rat has advantage on Wisdom (Perception) checks that rely on smell."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"raven", name:"Raven", cr:"1/8", type:"Beast, Tiny",
+    ac:12, hp:"1 (1d4-1)", speed:{walk:10,fly:50},
+    str:2,dex:14,con:8,int:2,wis:12,cha:6,
+    skills:"Perception +3",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Mimicry", text:"The raven can mimic simple sounds it has heard, such as a person whispering, a baby crying, or an animal chittering. A creature that hears the sounds can tell they are imitations with a successful DC 10 Wisdom (Insight) check."}
+    ],
+    actions:[
+      {name:"Beak", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 1 piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"scorpion", name:"Scorpion", cr:"1/8", type:"Beast, Tiny",
+    ac:11, hp:"1 (1d4-1)", speed:{walk:10},
+    str:2,dex:11,con:8,int:1,wis:8,cha:2,
+    skills:"",
+    senses:"Blindsight 10 ft., Passive Perception 9",
+    traits:[],
+    actions:[
+      {name:"Sting", text:"Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 1 piercing damage, and the target must make a DC 9 Constitution saving throw, taking 4 (1d8) poison damage on a failed save, or half as much on a successful one."}
+    ],
+    srd:true
+  },
+  {
+    id:"spider", name:"Spider", cr:"1/8", type:"Beast, Tiny",
+    ac:12, hp:"1 (1d4-1)", speed:{walk:20,climb:20},
+    str:2,dex:14,con:8,int:1,wis:10,cha:2,
+    skills:"Stealth +4",
+    senses:"Darkvision 30 ft., Passive Perception 12",
+    traits:[
+      {name:"Spider Climb", text:"The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."},
+      {name:"Web Sense", text:"While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."},
+      {name:"Web Walker", text:"The spider ignores movement restrictions caused by webbing."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 1 piercing damage, and the target must succeed on a DC 9 Constitution saving throw or take 2 (1d4) poison damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"weasel", name:"Weasel", cr:"1/8", type:"Beast, Tiny",
+    ac:13, hp:"1 (1d4-1)", speed:{walk:30},
+    str:3,dex:16,con:8,int:2,wis:12,cha:3,
+    skills:"Perception +3, Stealth +5",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Keen Hearing and Smell", text:"The weasel has advantage on Wisdom (Perception) checks that rely on hearing or smell."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1 piercing damage."}
+    ],
+    srd:true
+  },
+
+  // ══════════════ CR 1/4 ══════════════
+  {
+    id:"axe-beak", name:"Axe Beak", cr:"1/4", type:"Beast, Large",
+    ac:11, hp:"19 (3d10+3)", speed:{walk:50},
+    str:14,dex:12,con:12,int:2,wis:10,cha:5,
+    skills:"",
+    senses:"Passive Perception 10",
+    traits:[],
+    actions:[
+      {name:"Beak", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8+2) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"boar", name:"Boar", cr:"1/4", type:"Beast, Medium",
+    ac:11, hp:"11 (2d8+2)", speed:{walk:40},
+    str:13,dex:11,con:12,int:2,wis:9,cha:5,
+    skills:"",
+    senses:"Passive Perception 9",
+    traits:[
+      {name:"Charge", text:"If the boar moves at least 20 ft. straight toward a target and then hits it with a tusk attack on the same turn, the target takes an extra 3 (1d6) slashing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone."},
+      {name:"Relentless (Recharges after a Short or Long Rest)", text:"If the boar takes 7 damage or less that would reduce it to 0 hp, it is reduced to 1 hp instead."}
+    ],
+    actions:[
+      {name:"Tusk", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"constrictor-snake", name:"Constrictor Snake", cr:"1/4", type:"Beast, Large",
+    ac:12, hp:"13 (2d10+2)", speed:{walk:30,swim:30},
+    str:15,dex:14,con:12,int:1,wis:10,cha:3,
+    skills:"",
+    senses:"Blindsight 10 ft., Passive Perception 10",
+    traits:[],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6+2) piercing damage."},
+      {name:"Constrict", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 6 (1d8+2) bludgeoning damage, and the target is grappled (escape DC 14). Until this grapple ends, the creature is restrained, and the snake can't constrict another target."}
+    ],
+    srd:true
+  },
+  {
+    id:"elk", name:"Elk", cr:"1/4", type:"Beast, Large",
+    ac:10, hp:"13 (2d10+2)", speed:{walk:50},
+    str:16,dex:10,con:12,int:2,wis:10,cha:6,
+    skills:"",
+    senses:"Passive Perception 10",
+    traits:[
+      {name:"Charge", text:"If the elk moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."}
+    ],
+    actions:[
+      {name:"Ram", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) bludgeoning damage."},
+      {name:"Hooves", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one prone creature. Hit: 8 (2d4+3) bludgeoning damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-badger", name:"Giant Badger", cr:"1/4", type:"Beast, Medium",
+    ac:10, hp:"13 (2d8+4)", speed:{walk:30,burrow:10},
+    str:13,dex:10,con:15,int:2,wis:12,cha:5,
+    skills:"",
+    senses:"Darkvision 30 ft., Passive Perception 11",
+    traits:[
+      {name:"Keen Smell", text:"The badger has advantage on Wisdom (Perception) checks that rely on smell."},
+      {name:"Tunneler", text:"The badger can burrow through nonmagical unworked earth and stone. While doing so, the badger doesn't disturb the material it moves through."}
+    ],
+    actions:[
+      {name:"Multiattack", text:"The badger makes two attacks: one with its bite and one with its claws."},
+      {name:"Bite", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) piercing damage."},
+      {name:"Claws", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4+1) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-bat", name:"Giant Bat", cr:"1/4", type:"Beast, Large",
+    ac:13, hp:"22 (4d10)", speed:{walk:10,fly:60},
+    str:15,dex:16,con:11,int:2,wis:12,cha:6,
+    skills:"",
+    senses:"Blindsight 60 ft., Passive Perception 11",
+    traits:[
+      {name:"Echolocation", text:"The bat can't use its blindsight while deafened."},
+      {name:"Keen Hearing", text:"The bat has advantage on Wisdom (Perception) checks that rely on hearing."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6+2) piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-centipede", name:"Giant Centipede", cr:"1/4", type:"Beast, Small",
+    ac:13, hp:"4 (1d6+1)", speed:{walk:30,climb:30},
+    str:5,dex:14,con:12,int:1,wis:7,cha:3,
+    skills:"",
+    senses:"Blindsight 30 ft., Passive Perception 8",
+    traits:[],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) piercing damage, and the target must succeed on a DC 11 Constitution saving throw or take 10 (3d6) poison damage. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-frog", name:"Giant Frog", cr:"1/4", type:"Beast, Medium",
+    ac:11, hp:"18 (4d8)", speed:{walk:30,swim:30},
+    str:12,dex:13,con:11,int:2,wis:10,cha:3,
+    skills:"Perception +2, Stealth +3",
+    senses:"Darkvision 30 ft., Passive Perception 12",
+    traits:[
+      {name:"Amphibious", text:"The frog can breathe air and water."},
+      {name:"Standing Leap", text:"The frog's long jump is up to 20 ft. and its high jump is up to 10 ft., with or without a running start."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) piercing damage, and the target is grappled (escape DC 11). Until this grapple ends, the target is restrained, and the frog can't bite another target."},
+      {name:"Swallow", text:"The frog makes one bite attack against a Small or smaller target it is grappling. If the attack hits, the target is swallowed, and the grapple ends. The swallowed target is blinded and restrained, it has total cover against attacks and other effects outside the frog, and it takes 5 (2d4) acid damage at the start of each of the frog's turns. The frog can have only one target swallowed at a time. If the frog dies, a swallowed creature is no longer restrained by it and can escape from the corpse using 5 ft. of movement, exiting prone."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-lizard", name:"Giant Lizard", cr:"1/4", type:"Beast, Large",
+    ac:12, hp:"19 (3d10+3)", speed:{walk:30,climb:30},
+    str:15,dex:12,con:13,int:2,wis:10,cha:5,
+    skills:"",
+    senses:"Darkvision 30 ft., Passive Perception 10",
+    traits:[],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8+2) piercing damage."},
+      {name:"Tail", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) bludgeoning damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-owl", name:"Giant Owl", cr:"1/4", type:"Beast, Large",
+    ac:12, hp:"19 (3d10+3)", speed:{walk:5,fly:60},
+    str:13,dex:15,con:12,int:8,wis:13,cha:10,
+    skills:"Perception +5, Stealth +4",
+    senses:"Darkvision 120 ft., Passive Perception 15",
+    traits:[
+      {name:"Flyby", text:"The owl doesn't provoke opportunity attacks when it flies out of an enemy's reach."},
+      {name:"Keen Hearing and Sight", text:"The owl has advantage on Wisdom (Perception) checks that rely on hearing or sight."}
+    ],
+    actions:[
+      {name:"Talons", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 8 (2d6+1) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-poisonous-snake", name:"Giant Poisonous Snake", cr:"1/4", type:"Beast, Medium",
+    ac:14, hp:"11 (2d8+2)", speed:{walk:30,swim:30},
+    str:10,dex:18,con:13,int:2,wis:10,cha:3,
+    skills:"Perception +2",
+    senses:"Blindsight 10 ft., Passive Perception 12",
+    traits:[],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 6 (1d4+4) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 18 (4d8) poison damage on a failed save, or half as much on a successful one."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-wolf-spider", name:"Giant Wolf Spider", cr:"1/4", type:"Beast, Medium",
+    ac:13, hp:"11 (2d8+2)", speed:{walk:40,climb:40},
+    str:12,dex:16,con:13,int:3,wis:12,cha:4,
+    skills:"Perception +3, Stealth +7",
+    senses:"Blindsight 10 ft., Darkvision 60 ft., Passive Perception 13",
+    traits:[
+      {name:"Spider Climb", text:"The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."},
+      {name:"Web Sense", text:"While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."},
+      {name:"Web Walker", text:"The spider ignores movement restrictions caused by webbing."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d6+1) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 7 (2d6) poison damage on a failed save, or half as much on a successful one. If the poison damage reduces the target to 0 hp, the target is stable but poisoned for 1 hour, even after regaining hp, and is paralyzed while poisoned in this way."}
+    ],
+    srd:true
+  },
+  {
+    id:"panther", name:"Panther", cr:"1/4", type:"Beast, Medium",
+    ac:12, hp:"13 (3d8)", speed:{walk:50,climb:40},
+    str:14,dex:15,con:10,int:3,wis:14,cha:7,
+    skills:"Perception +4, Stealth +6",
+    senses:"Passive Perception 14",
+    traits:[
+      {name:"Keen Smell", text:"The panther has advantage on Wisdom (Perception) checks that rely on smell."},
+      {name:"Pounce", text:"If the panther moves at least 20 ft. straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 12 Strength saving throw or be knocked prone. If the target is prone, the panther can make one bite attack against it as a bonus action."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) piercing damage."},
+      {name:"Claw", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4+2) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"pteranodon", name:"Pteranodon", cr:"1/4", type:"Beast, Medium",
+    ac:13, hp:"13 (3d8)", speed:{walk:10,fly:60},
+    str:12,dex:15,con:10,int:2,wis:9,cha:5,
+    skills:"Perception +1",
+    senses:"Passive Perception 11",
+    traits:[
+      {name:"Flyby", text:"The pteranodon doesn't provoke opportunity attacks when it flies out of an enemy's reach."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4+1) piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"riding-horse", name:"Riding Horse", cr:"1/4", type:"Beast, Large",
+    ac:10, hp:"13 (2d10+2)", speed:{walk:60},
+    str:16,dex:10,con:12,int:2,wis:11,cha:7,
+    skills:"",
+    senses:"Passive Perception 10",
+    traits:[],
+    actions:[
+      {name:"Hooves", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4+3) bludgeoning damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"wolf", name:"Wolf", cr:"1/4", type:"Beast, Medium",
+    ac:13, hp:"11 (2d8+2)", speed:{walk:40},
+    str:12,dex:15,con:12,int:3,wis:12,cha:6,
+    skills:"Perception +3, Stealth +4",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Keen Hearing and Smell", text:"The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell."},
+      {name:"Pack Tactics", text:"The wolf has advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 ft. of the creature and the ally isn't incapacitated."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4+2) piercing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone."}
+    ],
+    srd:true
+  },
+
+  // ══════════════ CR 1/2 ══════════════
+  {
+    id:"ape", name:"Ape", cr:"1/2", type:"Beast, Medium",
+    ac:12, hp:"19 (3d8+6)", speed:{walk:30,climb:30},
+    str:16,dex:14,con:14,int:6,wis:12,cha:7,
+    skills:"Athletics +5, Perception +3",
+    senses:"Passive Perception 13",
+    traits:[],
+    actions:[
+      {name:"Multiattack", text:"The ape makes two fist attacks."},
+      {name:"Fist", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) bludgeoning damage."},
+      {name:"Rock", text:"Ranged Weapon Attack: +5 to hit, range 25/50 ft., one target. Hit: 6 (1d6+3) bludgeoning damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"black-bear", name:"Black Bear", cr:"1/2", type:"Beast, Medium",
+    ac:11, hp:"19 (3d8+6)", speed:{walk:40,climb:30},
+    str:15,dex:10,con:14,int:2,wis:12,cha:7,
+    skills:"Perception +3",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Keen Smell", text:"The bear has advantage on Wisdom (Perception) checks that rely on smell."}
+    ],
+    actions:[
+      {name:"Multiattack", text:"The bear makes two attacks: one with its bite and one with its claws."},
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) piercing damage."},
+      {name:"Claws", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4+2) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"crocodile", name:"Crocodile", cr:"1/2", type:"Beast, Large",
+    ac:12, hp:"19 (3d10+3)", speed:{walk:20,swim:30},
+    str:15,dex:10,con:13,int:2,wis:10,cha:5,
+    skills:"Stealth +2",
+    senses:"Passive Perception 10",
+    traits:[
+      {name:"Hold Breath", text:"The crocodile can hold its breath for 15 minutes."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (1d10+2) piercing damage, and the target is grappled (escape DC 12). Until this grapple ends, the target is restrained, and the crocodile can't bite another target."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-goat", name:"Giant Goat", cr:"1/2", type:"Beast, Large",
+    ac:11, hp:"19 (3d10+3)", speed:{walk:40},
+    str:17,dex:11,con:12,int:3,wis:12,cha:6,
+    skills:"",
+    senses:"Passive Perception 11",
+    traits:[
+      {name:"Charge", text:"If the goat moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 5 (2d4) bludgeoning damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."},
+      {name:"Sure-Footed", text:"The goat has advantage on Strength and Dexterity saving throws made against effects that would knock it prone."}
+    ],
+    actions:[
+      {name:"Ram", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4+3) bludgeoning damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-sea-horse", name:"Giant Sea Horse", cr:"1/2", type:"Beast, Large",
+    ac:13, hp:"16 (3d10)", speed:{walk:0,swim:40},
+    str:12,dex:15,con:11,int:2,wis:12,cha:5,
+    skills:"",
+    senses:"Passive Perception 11",
+    traits:[
+      {name:"Charge", text:"If the sea horse moves at least 20 ft. straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) bludgeoning damage."},
+      {name:"Water Breathing", text:"The sea horse can breathe only underwater."}
+    ],
+    actions:[
+      {name:"Ram", text:"Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6+1) bludgeoning damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-wasp", name:"Giant Wasp", cr:"1/2", type:"Beast, Medium",
+    ac:12, hp:"13 (3d8)", speed:{walk:10,fly:50},
+    str:10,dex:14,con:10,int:1,wis:10,cha:3,
+    skills:"",
+    senses:"Passive Perception 10",
+    traits:[],
+    actions:[
+      {name:"Sting", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6+2) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 10 (3d6) poison damage on a failed save, or half as much on a successful one. If the poison damage reduces the target to 0 hp, the target is stable but poisoned for 1 hour, even after regaining hp, and is paralyzed while poisoned in this way."}
+    ],
+    srd:true
+  },
+  {
+    id:"reef-shark", name:"Reef Shark", cr:"1/2", type:"Beast, Medium",
+    ac:12, hp:"22 (4d8+4)", speed:{walk:0,swim:40},
+    str:14,dex:13,con:13,int:1,wis:10,cha:4,
+    skills:"Perception +2",
+    senses:"Blindsight 30 ft., Passive Perception 12",
+    traits:[
+      {name:"Pack Tactics", text:"The shark has advantage on an attack roll against a creature if at least one of the shark's allies is within 5 ft. of the creature and the ally isn't incapacitated."},
+      {name:"Water Breathing", text:"The shark can breathe only underwater."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8+2) piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"warhorse", name:"Warhorse", cr:"1/2", type:"Beast, Large",
+    ac:11, hp:"19 (3d10+3)", speed:{walk:60},
+    str:18,dex:12,con:13,int:2,wis:12,cha:7,
+    skills:"",
+    senses:"Passive Perception 11",
+    traits:[
+      {name:"Trampling Charge", text:"If the horse moves at least 20 ft. straight toward a creature and then hits it with a hooves attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the horse can make another attack with its hooves against it as a bonus action."}
+    ],
+    actions:[
+      {name:"Hooves", text:"Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6+4) bludgeoning damage."}
+    ],
+    srd:true
+  },
+
+  // ══════════════ CR 1 ══════════════
+  {
+    id:"brown-bear", name:"Brown Bear", cr:"1", type:"Beast, Large",
+    ac:11, hp:"34 (4d10+12)", speed:{walk:40,climb:30},
+    str:19,dex:10,con:16,int:2,wis:13,cha:7,
+    skills:"Perception +3",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Keen Smell", text:"The bear has advantage on Wisdom (Perception) checks that rely on smell."}
+    ],
+    actions:[
+      {name:"Multiattack", text:"The bear makes two attacks: one with its bite and one with its claws."},
+      {name:"Bite", text:"Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 8 (1d8+4) piercing damage."},
+      {name:"Claws", text:"Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6+4) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"dire-wolf", name:"Dire Wolf", cr:"1", type:"Beast, Large",
+    ac:14, hp:"37 (5d10+10)", speed:{walk:50},
+    str:17,dex:15,con:15,int:3,wis:12,cha:7,
+    skills:"Perception +3, Stealth +4",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Keen Hearing and Smell", text:"The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell."},
+      {name:"Pack Tactics", text:"The wolf has advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 ft. of the creature and the ally isn't incapacitated."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6+3) piercing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-eagle", name:"Giant Eagle", cr:"1", type:"Beast, Large",
+    ac:13, hp:"26 (4d10+4)", speed:{walk:10,fly:80},
+    str:16,dex:17,con:13,int:8,wis:14,cha:10,
+    skills:"Perception +4",
+    senses:"Passive Perception 14",
+    traits:[
+      {name:"Keen Sight", text:"The eagle has advantage on Wisdom (Perception) checks that rely on sight."}
+    ],
+    actions:[
+      {name:"Multiattack", text:"The eagle makes two attacks: one with its beak and one with its talons."},
+      {name:"Beak", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) piercing damage."},
+      {name:"Talons", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6+3) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-hyena", name:"Giant Hyena", cr:"1", type:"Beast, Large",
+    ac:12, hp:"45 (6d10+12)", speed:{walk:50},
+    str:16,dex:14,con:14,int:2,wis:12,cha:7,
+    skills:"Perception +3",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Rampage", text:"When the hyena reduces a creature to 0 hp with a melee attack on its turn, the hyena can take a bonus action to move up to half its speed and make a bite attack."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6+3) piercing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-octopus", name:"Giant Octopus", cr:"1", type:"Beast, Large",
+    ac:11, hp:"52 (8d10+8)", speed:{walk:10,swim:60},
+    str:17,dex:13,con:13,int:4,wis:10,cha:4,
+    skills:"Perception +4, Stealth +5",
+    senses:"Darkvision 60 ft., Passive Perception 14",
+    traits:[
+      {name:"Hold Breath", text:"While out of water, the octopus can hold its breath for 1 hour."},
+      {name:"Underwater Camouflage", text:"The octopus has advantage on Dexterity (Stealth) checks made while underwater."},
+      {name:"Water Breathing", text:"The octopus can breathe only underwater."}
+    ],
+    actions:[
+      {name:"Tentacles", text:"Melee Weapon Attack: +5 to hit, reach 15 ft., one target. Hit: 10 (2d6+3) bludgeoning damage. If the target is a creature, it is grappled (escape DC 16). Until this grapple ends, the target is restrained, and the octopus can't use its tentacles on another target."},
+      {name:"Ink Cloud (Recharges after a Short or Long Rest)", text:"A 20-foot-radius cloud of ink extends all around the octopus if it is underwater. The area is heavily obscured for 1 minute, although a significant current can disperse the ink. After releasing the ink, the octopus can use the Dash action as a bonus action."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-spider", name:"Giant Spider", cr:"1", type:"Beast, Large",
+    ac:14, hp:"26 (4d10+4)", speed:{walk:30,climb:30},
+    str:14,dex:16,con:12,int:2,wis:11,cha:4,
+    skills:"Stealth +7",
+    senses:"Blindsight 10 ft., Darkvision 60 ft., Passive Perception 10",
+    traits:[
+      {name:"Spider Climb", text:"The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."},
+      {name:"Web Sense", text:"While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."},
+      {name:"Web Walker", text:"The spider ignores movement restrictions caused by webbing."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 7 (1d8+3) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 9 (2d8) poison damage on a failed save, or half as much on a successful one. If the poison damage reduces the target to 0 hp, the target is stable but poisoned for 1 hour, even after regaining hp, and is paralyzed while poisoned in this way."},
+      {name:"Web (Recharge 5–6)", text:"Ranged Weapon Attack: +5 to hit, range 30/60 ft., one creature. Hit: The target is restrained by webbing. As an action, the restrained target can make a DC 12 Strength check, bursting the webbing on a success. The webbing can also be attacked and destroyed (AC 10; hp 5; vulnerability to fire damage; immunity to bludgeoning, poison, and psychic damage)."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-toad", name:"Giant Toad", cr:"1", type:"Beast, Large",
+    ac:11, hp:"39 (6d10+6)", speed:{walk:20,swim:40},
+    str:15,dex:13,con:13,int:2,wis:10,cha:3,
+    skills:"",
+    senses:"Darkvision 30 ft., Passive Perception 10",
+    traits:[
+      {name:"Amphibious", text:"The toad can breathe air and water."},
+      {name:"Standing Leap", text:"The toad's long jump is up to 20 ft. and its high jump is up to 10 ft., with or without a running start."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (1d10+2) piercing damage plus 5 (1d10) poison damage, and the target is grappled (escape DC 13). Until this grapple ends, the target is restrained, and the toad can't bite another target."},
+      {name:"Swallow", text:"The toad makes one bite attack against a Medium or smaller target it is grappling. If the attack hits, the target is swallowed, and the grapple ends. The swallowed target is blinded and restrained, it has total cover against attacks and other effects outside the toad, and it takes 10 (3d6) acid damage at the start of each of the toad's turns. The toad can have only one target swallowed at a time. If the toad dies, a swallowed creature is no longer restrained by it and can escape from the corpse using 5 ft. of movement, exiting prone."}
+    ],
+    srd:true
+  },
+  {
+    id:"giant-vulture", name:"Giant Vulture", cr:"1", type:"Beast, Large",
+    ac:10, hp:"22 (3d10+6)", speed:{walk:10,fly:60},
+    str:15,dex:10,con:15,int:6,wis:12,cha:7,
+    skills:"Perception +3",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Keen Sight and Smell", text:"The vulture has advantage on Wisdom (Perception) checks that rely on sight or smell."},
+      {name:"Pack Tactics", text:"The vulture has advantage on an attack roll against a creature if at least one of the vulture's allies is within 5 ft. of the creature and the ally isn't incapacitated."}
+    ],
+    actions:[
+      {name:"Multiattack", text:"The vulture makes two attacks: one with its beak and one with its talons."},
+      {name:"Beak", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4+2) piercing damage."},
+      {name:"Talons", text:"Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 9 (2d6+2) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"lion", name:"Lion", cr:"1", type:"Beast, Large",
+    ac:12, hp:"26 (4d10+4)", speed:{walk:50},
+    str:17,dex:15,con:13,int:3,wis:12,cha:8,
+    skills:"Perception +3, Stealth +6",
+    senses:"Passive Perception 13",
+    traits:[
+      {name:"Keen Smell", text:"The lion has advantage on Wisdom (Perception) checks that rely on smell."},
+      {name:"Pack Tactics", text:"The lion has advantage on an attack roll against a creature if at least one of the lion's allies is within 5 ft. of the creature and the ally isn't incapacitated."},
+      {name:"Pounce", text:"If the lion moves at least 20 ft. straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 13 Strength saving throw or be knocked prone. If the target is prone, the lion can make one bite attack against it as a bonus action."},
+      {name:"Running Leap", text:"With a 10-foot running start, the lion can long jump up to 25 ft."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8+3) piercing damage."},
+      {name:"Claw", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6+3) slashing damage."}
+    ],
+    srd:true
+  },
+  {
+    id:"tiger", name:"Tiger", cr:"1", type:"Beast, Large",
+    ac:12, hp:"37 (5d10+10)", speed:{walk:40},
+    str:17,dex:15,con:14,int:3,wis:12,cha:8,
+    skills:"Perception +3, Stealth +6",
+    senses:"Darkvision 60 ft., Passive Perception 13",
+    traits:[
+      {name:"Keen Smell", text:"The tiger has advantage on Wisdom (Perception) checks that rely on smell."},
+      {name:"Pounce", text:"If the tiger moves at least 20 ft. straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 13 Strength saving throw or be knocked prone. If the target is prone, the tiger can make one bite attack against it as a bonus action."}
+    ],
+    actions:[
+      {name:"Bite", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10+3) piercing damage."},
+      {name:"Claw", text:"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8+3) slashing damage."}
+    ],
+    srd:true
+  }
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const STORAGE_KEY = 'wildshape_unlocks_v1';
+let unlocks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let searches = { cr18:'', cr14:'', cr12:'', cr1:'' };
+let activeTab = 'cr18';
+
+const TABS = [
+  { id:'cr18', label:'CR 1/8', crVal:'1/8' },
+  { id:'cr14', label:'CR 1/4', crVal:'1/4' },
+  { id:'cr12', label:'CR 1/2', crVal:'1/2' },
+  { id:'cr1',  label:'CR 1',   crVal:'1'   }
+];
+
+// CR cap by druid level (standard druid)
+function maxCR(level) {
+  if (level <= 3)  return 0.25;
+  if (level <= 7)  return 0.5;
+  return 1;
+}
+
+function swimAllowed(level) { return level >= 4; }
+function flyAllowed(level)  { return level >= 8; }
+
+function crToNum(cr) {
+  if (cr === '1/8') return 0.125;
+  if (cr === '1/4') return 0.25;
+  if (cr === '1/2') return 0.5;
+  return parseFloat(cr);
+}
+
+function mod(score) {
+  const m = Math.floor((score - 10) / 2);
+  return m >= 0 ? '+' + m : '' + m;
+}
+
+function primarySpeedStr(speed) {
+  if (speed.walk) return `${speed.walk} ft.`;
+  if (speed.swim) return `Swim ${speed.swim} ft.`;
+  if (speed.fly)  return `Fly ${speed.fly} ft.`;
+  if (speed.burrow) return `Burrow ${speed.burrow} ft.`;
+  if (speed.climb)  return `Climb ${speed.climb} ft.`;
+  return '0 ft.';
+}
+
+function speedStr(s) {
+  const parts = [];
+  if (s.walk)   parts.push(s.walk + ' ft.');
+  if (s.swim)   parts.push('Swim ' + s.swim + ' ft.');
+  if (s.fly)    parts.push('Fly ' + s.fly + ' ft.');
+  if (s.climb)  parts.push('Climb ' + s.climb + ' ft.');
+  if (s.burrow) parts.push('Burrow ' + s.burrow + ' ft.');
+  return parts.join(', ');
+}
+
+function saveUnlocks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(unlocks));
+}
+
+function toggleAllInTab(tabId) {
+  const tab = TABS.find(t => t.id === tabId);
+  if (!tab) return;
+  const beasts = BEASTS.filter(b => b.cr === tab.crVal);
+  const allUnlocked = beasts.every(b => unlocks[b.id]);
+  beasts.forEach(b => { unlocks[b.id] = !allUnlocked; });
+
+  saveUnlocks();
+  renderAll();
+}
+
+function toggleUnlock(id, e) {
+  e.stopPropagation();
+  unlocks[id] = !unlocks[id];
+  saveUnlocks();
+  renderAll();
+}
+
+function toggleExpand(id) {
+  const card = document.getElementById('card-' + id);
+  if (!card) return;
+  card.classList.toggle('expanded');
+}
+
+function switchTab(tabId) {
+  activeTab = tabId;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tc-' + tabId));
+}
+
+function resetUnlocks() {
+  if (!confirm('Reset all unlocked forms?')) return;
+  unlocks = {};
+  saveUnlocks();
+  renderAll();
+}
+
+function renderAll() {
+  const level = parseInt(document.getElementById('levelSelect').value);
+  const cap = maxCR(level);
+  const canSwim = swimAllowed(level);
+  const canFly  = flyAllowed(level);
+
+  TABS.forEach(tab => {
+    const beasts = BEASTS.filter(b => b.cr === tab.crVal);
+    renderTab(tab, beasts, level, cap, canSwim, canFly);
+  });
+}
+
+function renderTab(tab, beasts, level, cap, canSwim, canFly) {
+  const search = (searches[tab.id] || '').toLowerCase();
+  const content = document.getElementById('tc-' + tab.id);
+  if (!content) return;
+
+  // filter beasts
+  const filtered = beasts.filter(b => {
+    if (search && !b.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  // count unlocked (of ALL beasts in tab, not filtered)
+  const totalAll = beasts.length;
+  const unlockedAll = beasts.filter(b => unlocks[b.id]).length;
+  const isAllUnlocked = totalAll > 0 && unlockedAll === totalAll;
+
+  const toggleBtn = document.getElementById('toggleall-' + tab.id);
+  if (toggleBtn) {
+    toggleBtn.textContent = isAllUnlocked ? 'Lock All' : 'Unlock All';
+    toggleBtn.classList.toggle('all-unlocked', isAllUnlocked);
+  }
+
+  // update tab counter
+  const tabCounter = document.getElementById('count-' + tab.id);
+  if (tabCounter) tabCounter.textContent = `${unlockedAll}/${totalAll}`;
+
+  // update section counter
+  const counter = content.querySelector('.counter');
+  if (counter) counter.innerHTML = `<span>${unlockedAll}</span> / ${totalAll} unlocked`;
+
+  const grid = content.querySelector('.card-grid');
+  if (!grid) return;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="icon">🌿</div>No forms match your search.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(b => renderCard(b, level, cap, canSwim, canFly)).join('');
+}
+
+function renderCard(b, level, cap, canSwim, canFly) {
+  const hasFly  = b.speed.fly  > 0;
+  const hasSwim = b.speed.swim > 0;
+  const isLevelLocked = crToNum(b.cr) > cap;
+  const isFlyDimmed  = hasFly  && !canFly;
+  const isSwimDimmed = hasSwim && !canSwim;
+  const isDimmed = isLevelLocked || isFlyDimmed || isSwimDimmed;
+  const isUnlocked = !!unlocks[b.id];
+
+  const dimmedClass   = isDimmed ? ' dimmed' : '';
+  const unlockedClass = isUnlocked ? ' unlocked' : '';
+
+  const flyTag   = hasFly  ? '<span class="tag tag-fly">✦ Fly</span>' : '';
+  const swimTag  = hasSwim ? '<span class="tag tag-swim">~ Swim</span>' : '';
+  const nsrdTag  = !b.srd  ? '<span class="tag tag-nsrd">Non-SRD</span>' : '';
+  const lockTag  = isLevelLocked ? '<span class="tag" style="background:#ffffff10;color:var(--muted);border:1px solid #ffffff15">⊘ Level Locked</span>' : '';
+
+  const statBlock = buildStatBlock(b);
+
+  return `
+  <div class="beast-card${dimmedClass}${unlockedClass}" id="card-${b.id}" onclick="toggleExpand('${b.id}')">
+    <div class="card-header">
+      <input type="checkbox" class="unlock-check" ${isUnlocked ? 'checked' : ''}
+        onclick="toggleUnlock('${b.id}', event)" title="Mark as unlocked">
+      <div class="card-name">${b.name}</div>
+      <div class="card-tags">${flyTag}${swimTag}${nsrdTag}${lockTag}</div>
+    </div>
+    <div class="card-summary">
+      <span><strong>AC</strong> ${b.ac}</span>
+      <span><strong>HP</strong> ${b.hp}</span>
+      <span><strong>Spd</strong> ${primarySpeedStr(b.speed)}</span>
+      <span><strong>CR</strong> ${b.cr}</span>
+    </div>
+    <div class="expand-hint">▸ Click to expand stat block</div>
+    ${statBlock}
+  </div>`;
+}
+
+function buildStatBlock(b) {
+  const traitHTML = b.traits.length
+    ? `<div class="sb-section-title">Traits</div>` + b.traits.map(t =>
+        `<div class="sb-trait"><strong>${t.name}.</strong> ${t.text}</div>`).join('')
+    : '';
+
+  const actionHTML = b.actions.length
+    ? `<div class="sb-section-title">Actions</div>` + b.actions.map(a =>
+        `<div class="sb-trait"><strong>${a.name}.</strong> ${a.text}</div>`).join('')
+    : '';
+
+  const nsrdNote = !b.srd
+    ? `<div class="nsrd-note">⚠ Non-SRD creature. Full stat block in official sourcebook. Ability scores and speed shown only.</div>`
+    : '';
+
+  return `
+  <div class="stat-block" onclick="event.stopPropagation()">
+    <div class="sb-title">${b.name}</div>
+    <div class="sb-type">${b.type} · CR ${b.cr}</div>
+    <hr class="sb-divider">
+    <div class="sb-row">
+      <span><span class="lbl">AC</span> <span class="val">${b.ac}</span></span>
+      <span><span class="lbl">HP</span> <span class="val">${b.hp}</span></span>
+    </div>
+    <div class="sb-row">
+      <span><span class="lbl">Speed</span> <span class="val">${speedStr(b.speed)}</span></span>
+    </div>
+    <hr class="sb-divider">
+    <div class="ab-scores">
+      ${['STR','DEX','CON','INT','WIS','CHA'].map((ab, i) => {
+        const scores = [b.str,b.dex,b.con,b.int,b.wis,b.cha];
+        return `<div class="ab-score-cell">
+          <div class="ab-name">${ab}</div>
+          <div class="ab-val">${scores[i]}</div>
+          <div class="ab-mod">${mod(scores[i])}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <hr class="sb-divider">
+    ${b.skills ? `<div class="sb-row"><span><span class="lbl">Skills</span> <span class="val">${b.skills}</span></span></div>` : ''}
+    ${b.senses ? `<div class="sb-row"><span><span class="lbl">Senses</span> <span class="val">${b.senses}</span></span></div>` : ''}
+    ${traitHTML}
+    ${actionHTML}
+    ${nsrdNote}
+    <button class="close-btn" onclick="toggleExpand('${b.id}')">▴ Collapse</button>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+function init() {
+  const area = document.getElementById('contentArea');
+
+  // Create CR Tab Contents
+  TABS.forEach(tab => {
+    const div = document.createElement('div');
+    div.className = 'tab-content' + (tab.id === 'cr18' ? ' active' : '');
+    div.id = 'tc-' + tab.id;
+    div.innerHTML = `
+      <div class="section-bar">
+        <div class="search-wrap">
+          <input type="text" placeholder="Search ${tab.label} forms…"
+            oninput="searches['${tab.id}'] = this.value; renderAll()">
+        </div>
+        <div class="counter"></div>
+        <button class="toggle-all-btn" id="toggleall-${tab.id}" onclick="toggleAllInTab('${tab.id}')">Unlock All</button>
+      </div>
+      <div class="card-grid"></div>`;
+    area.appendChild(div);
+  });
+
+  // Create Help Tab Content
+  const helpDiv = document.createElement('div');
+  helpDiv.className = 'tab-content';
+  helpDiv.id = 'tc-help';
+  helpDiv.innerHTML = `
+    <div class="panel-container">
+      <div class="panel-header">🌿 Application Guide &amp; Quick Reference</div>
+
+      <div class="panel-card">
+        <div class="panel-card-title">What Beast Shape Companion Does</div>
+        <p>Beast Shape Companion is designed for standard 5th Edition D&amp;D druids to manage and reference their wild shape beast forms directly at the table. It models level-based Challenge Rating (CR) caps, flying and swimming movement restrictions, and allows you to track exactly which beasts your druid has observed and unlocked during your campaign.</p>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-title">Basic Workflow &amp; Major Features</div>
+        <div class="workflow-list">
+          <div><strong>1. Set Druid Level:</strong> Use the level dropdown in the header bar (Levels 2–20). The companion automatically recalculates your maximum CR threshold and checks whether your character has unlocked swimming (level 4) or flying (level 8) speeds.</div>
+          <div><strong>2. Form Unlocking:</strong> Tick the checkbox on any creature card to record that your druid has seen that beast. You can unlock forms even when they are currently greyed out, so they will be immediately ready once you level up.</div>
+          <div><strong>3. CR Tier Tabs:</strong> Switch between CR 1/8, CR 1/4, CR 1/2, and CR 1 tabs. Each tab header displays a live progress counter (e.g. 5/19) tracking unlocked forms.</div>
+          <div><strong>4. Movement &amp; Level Locking:</strong>
+            <ul style="padding-left:18px;margin-top:4px;">
+              <li><span style="color:var(--tag-swim)">Swim Speed:</span> Greyed out until your Druid reaches Level 4.</li>
+              <li><span style="color:var(--tag-fly)">Fly Speed:</span> Greyed out until your Druid reaches Level 8.</li>
+              <li><span style="color:var(--muted)">Level Locked:</span> Greyed out if the beast's Challenge Rating exceeds your current druid level cap (CR 1/4 at Lv 2–3, CR 1/2 at Lv 4–7, CR 1 at Lv 8+).</li>
+            </ul>
+          </div>
+          <div><strong>5. Full Stat Blocks:</strong> Click on any beast card to expand its complete stat block, including Armor Class, Hit Points, all movement speeds, ability scores with modifiers, skills, senses, traits, and combat actions.</div>
+          <div><strong>6. Fast Search &amp; Tier Toggles:</strong> Filter any tab in real-time using the search input, or use <em>Unlock All / Lock All</em> to quickly toggle an entire CR category.</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-title">Important Usage Notes</div>
+        <ul class="notes-list">
+          <li><strong>Reset Unlocks:</strong> The <em>Reset Unlocks</em> button in the header resets all creature unlock checkboxes across all tabs with a safety confirmation.</li>
+          <li><strong>Automatic Local Saving:</strong> All your unlocked beasts and current druid level selections are saved automatically to your device via local storage between sessions.</li>
+          <li><strong>Non-SRD Creatures:</strong> Forms marked with an orange <em>Non-SRD</em> tag show basic stats and ability scores; full descriptive text is available in the official sourcebooks.</li>
+        </ul>
+      </div>
+    </div>`;
+  area.appendChild(helpDiv);
+
+  // Create About / Donate Tab Content
+  const aboutDiv = document.createElement('div');
+  aboutDiv.className = 'tab-content';
+  aboutDiv.id = 'tc-about';
+  aboutDiv.innerHTML = `
+    <div class="panel-container">
+      <div class="panel-header">✦ About / Donate</div>
+
+      <div class="about-hero-card">
+        <div class="about-icon">🐾</div>
+        <div class="about-app-title">Beast Shape Companion</div>
+        <div class="about-version">Version 1.0.0</div>
+
+        <p class="about-desc">
+          A dedicated tabletop companion for D&amp;D 5e druids. Built for frictionless use at the table to track unlocked beast forms, level-gated CR and movement restrictions, stat blocks, and wild shape management.
+        </p>
+
+        <div class="about-dev-badge">
+          Developed by <strong>Synethe Systems</strong>
+        </div>
+
+        <div class="donate-section">
+          <p class="donate-text">
+            Beast Shape Companion is free software. If you enjoy using it and would like to support future development and companion apps, contributions are completely voluntary.
+          </p>
+
+          <a
+            href="https://www.paypal.com/donate/?hosted_button_id=ADBGK7FFTKQHG"
+            target="_blank"
+            rel="noreferrer"
+            class="donate-btn"
+          >
+            <span>✦</span> Support Development
+          </a>
+        </div>
+      </div>
+    </div>`;
+  area.appendChild(aboutDiv);
+
+  document.getElementById('levelSelect').addEventListener('change', renderAll);
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
